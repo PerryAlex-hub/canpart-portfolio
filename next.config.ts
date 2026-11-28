@@ -1,0 +1,11 @@
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  output: "export",
+  images: { unoptimized: true },
+  trailingSlash: true,
+  reactStrictMode: true,
+  transpilePackages: ["three"],
+};
+
+export default nextConfig;

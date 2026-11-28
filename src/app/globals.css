@@ -1,0 +1,282 @@
+@import "tailwindcss";
+
+/* ───────────────────────────────────────────────────────────────
+   CANPART — design tokens
+   Palette sampled directly from Chidiebere's own artwork:
+   UBLC conference gradients, Eclara/Abstract neons, Crescendo gold,
+   UNIZIK vermillion, PANS navy + gold certificates.
+   ─────────────────────────────────────────────────────────────── */
+
+@theme {
+  /* base */
+  --color-ink: #04060c;
+  --color-ink-2: #080d18;
+  --color-ink-3: #0d1424;
+  --color-navy: #0b1f3a;
+  --color-bone: #f2efe7;
+  --color-bone-dim: #a9a79f;
+
+  /* brand spectrum */
+  --color-teal-deep: #06333d;
+  --color-teal: #0e6e7f;
+  --color-azure: #1e73be;
+  --color-cyan: #3fb8e8;
+  --color-cyan-hi: #7fe3fb;
+  --color-vermillion: #f26522;
+  --color-amber: #f0b429;
+  --color-acid: #b8e314;
+  --color-emerald: #16c473;
+  --color-oxblood: #6e1508;
+
+  /* type */
+  --font-display: var(--font-archivo), "Arial Black", sans-serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
+  --font-mono: var(--font-mono-jb), ui-monospace, monospace;
+
+  /* motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+
+  /* rhythm */
+  --spacing-gutter: clamp(1.25rem, 4vw, 4.5rem);
+}
+
+:root {
+  --accent: var(--color-cyan);
+  --accent-2: var(--color-vermillion);
+  --surface: var(--color-ink);
+  color-scheme: dark;
+}
+
+* {
+  min-width: 0;
+}
+
+html {
+  background: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-bone);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  letter-spacing: -0.005em;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--color-ink);
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ── Type scale ──────────────────────────────────────────────── */
+
+.t-display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 0.84;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+
+.t-display-tight {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 86%;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.t-serif {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+
+.t-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.t-meta {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+}
+
+/* ── Texture ─────────────────────────────────────────────────── */
+
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 7s steps(6) infinite;
+  will-change: transform;
+}
+
+@keyframes grain {
+  0%, 100% { transform: translate(0, 0); }
+  16% { transform: translate(-3%, -4%); }
+  33% { transform: translate(-7%, 2%); }
+  50% { transform: translate(4%, -6%); }
+  66% { transform: translate(-2%, 5%); }
+  83% { transform: translate(6%, 3%); }
+}
+
+.hairline {
+  border-color: color-mix(in oklab, var(--color-bone) 12%, transparent);
+}
+
+.mesh-glow {
+  background:
+    radial-gradient(60rem 40rem at 12% 8%, color-mix(in oklab, var(--color-teal) 24%, transparent), transparent 70%),
+    radial-gradient(48rem 36rem at 88% 32%, color-mix(in oklab, var(--color-azure) 18%, transparent), transparent 70%),
+    radial-gradient(40rem 28rem at 50% 96%, color-mix(in oklab, var(--accent-2) 10%, transparent), transparent 70%);
+}
+
+/* ── Primitives ──────────────────────────────────────────────── */
+
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.5s var(--ease-out-expo);
+}
+.link-underline:hover {
+  background-size: 100% 1px;
+}
+
+.edge-fade-x {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.scrim-b {
+  background: linear-gradient(to top, var(--color-ink) 0%, color-mix(in oklab, var(--color-ink) 70%, transparent) 42%, transparent 100%);
+}
+
+/* Reveal primitives driven by IntersectionObserver (`data-inview`) */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 1.75rem, 0);
+  transition:
+    opacity 1s var(--ease-out-expo),
+    transform 1.1s var(--ease-out-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal][data-inview="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+[data-reveal="clip"] {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1.2s var(--ease-out-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal="clip"][data-inview="true"] {
+  clip-path: inset(0 0 0 0);
+}
+
+[data-reveal="scale"] {
+  opacity: 0;
+  transform: scale(1.06);
+  transition:
+    opacity 1.1s var(--ease-out-expo),
+    transform 1.4s var(--ease-out-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal="scale"][data-inview="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Word-by-word kinetic reveal */
+.kinetic-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+.kinetic-word > span {
+  display: inline-block;
+  transform: translate3d(0, 105%, 0) rotate(3deg);
+  transition: transform 1.05s var(--ease-out-expo);
+  transition-delay: var(--w-delay, 0ms);
+}
+[data-inview="true"] .kinetic-word > span {
+  transform: none;
+}
+
+/* Marquee */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-duration, 36s) linear infinite;
+}
+.marquee-track[data-dir="reverse"] {
+  animation-direction: reverse;
+}
+@keyframes marquee {
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* Focus */
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: var(--color-ink); }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--color-bone) 16%, transparent);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  [data-reveal] { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+  .kinetic-word > span { transform: none !important; }
+}
