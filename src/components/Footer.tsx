@@ -69,19 +69,41 @@ export function Footer() {
         </nav>
 
         <div className="sm:text-right">
-          <p className="t-label mb-4 text-bone/35">Status</p>
-          <p className="inline-flex items-center gap-2 text-[0.95rem] text-emerald">
-            <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald" />
-            {site.availability}
-          </p>
+          <p className="t-label mb-4 text-bone/35">Elsewhere</p>
+          <a
+            href={site.linkedin}
+            target="_blank"
+            rel="noreferrer"
+            className="text-[0.95rem] text-bone/65 transition-colors hover:text-bone"
+          >
+            <span className="link-underline">LinkedIn</span>
+          </a>
         </div>
       </div>
 
-      {/* ── Wordmark ──────────────────────────────────────────── */}
-      <div className="relative select-none overflow-hidden border-t border-bone/10 px-gutter pt-8">
-        <span aria-hidden className="t-display block text-[clamp(3.5rem,21vw,16rem)] leading-[0.78] text-bone/[.07]">
-          {site.brand}
-        </span>
+      {/* ── Wordmark ──────────────────────────────────────────────
+          Drawn as SVG rather than set in CSS: textLength pins it to the
+          viewBox width, so it scales to the container at every size
+          instead of overflowing and losing its last letter. */}
+      <div className="relative select-none border-t border-bone/10 px-gutter pt-8">
+        <svg
+          aria-hidden
+          viewBox="0 0 1030 160"
+          preserveAspectRatio="xMidYMid meet"
+          className="block w-full"
+        >
+          <text
+            x="15"
+            y="148"
+            textLength="1000"
+            lengthAdjust="spacingAndGlyphs"
+            className="t-display"
+            fontSize="200"
+            style={{ fill: "rgba(244,239,228,.08)" }}
+          >
+            {site.brand}
+          </text>
+        </svg>
       </div>
 
       <div className="relative flex flex-col gap-2 px-gutter pb-8 pt-5 t-meta text-bone/30 sm:flex-row sm:items-center sm:justify-between">

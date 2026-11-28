@@ -452,8 +452,8 @@ export const corridorShots = (() => {
 })();
 
 export const stats = [
-  { value: "6+", label: "Years designing", note: "Since 2020" },
+  { value: "06+", label: "Years designing", note: "Since 2020" },
   { value: String(projects.length).padStart(2, "0"), label: "Case studies", note: "Selected" },
-  { value: String(allShots.length), label: "Pieces shipped", note: "In this archive" },
-  { value: "5", label: "Organisations", note: "Led or supported" },
+  { value: `${allShots.length}+`, label: "Pieces shipped", note: "In this archive" },
+  { value: "10+", label: "Organisations", note: "Led or supported" },
 ];

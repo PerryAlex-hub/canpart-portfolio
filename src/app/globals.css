@@ -123,6 +123,20 @@ html.lenis body {
   }
 }
 
+/* Outlined counterpart to the name block. Gives the masthead two
+   weights of presence without introducing a second typeface. */
+.t-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.25px color-mix(in oklab, var(--color-gold) 88%, transparent);
+  paint-order: stroke fill;
+}
+
+@media (min-width: 768px) {
+  .t-outline {
+    -webkit-text-stroke-width: 2px;
+  }
+}
+
 .t-display-tight {
   font-family: var(--font-display);
   font-weight: 800;

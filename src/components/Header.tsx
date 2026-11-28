@@ -80,10 +80,9 @@ export function Header() {
               <Magnetic strength={0.28}>
                 <Link
                   href="/contact/"
-                  className="ml-3 inline-flex items-center gap-2 rounded-full border border-bone/20 px-5 py-2.5 t-label transition-all duration-500 hover:border-transparent hover:bg-bone hover:text-ink"
+                  className="ml-3 inline-flex items-center rounded-full border border-bone/20 px-5 py-2.5 t-label transition-all duration-500 hover:border-transparent hover:bg-bone hover:text-ink"
                 >
-                  <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald" />
-                  Available
+                  Start a project
                 </Link>
               </Magnetic>
             </nav>
