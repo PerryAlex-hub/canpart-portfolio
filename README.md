@@ -36,12 +36,14 @@ source posters; Inter for body; Instrument Serif for editorial accents; JetBrain
 
 ## Stack
 
-- Next.js 15 (App Router, static export)
+- Next.js 16 (App Router, static export, Turbopack)
 - React 19
 - TypeScript
 - Tailwind CSS v4
-- three.js + React Three Fiber (custom GLSL — no post-processing dependencies)
+- three.js + React Three Fiber (custom GLSL — no drei, no post-processing dependencies)
 - Lenis (smooth scroll)
+
+Six runtime dependencies in total. `npm audit` reports zero vulnerabilities.
 
 ## Running it
 
@@ -57,7 +59,9 @@ GitHub Pages as-is.
 ## Content
 
 Artwork lives in `public/work/<project>/` as WebP (a 1600px display version and a 760px thumbnail).
-`src/data/images.json` is generated metadata (dimensions, LQIP placeholders, dominant tint);
+`src/data/images.json` is generated metadata (dimensions, LQIP placeholders, dominant tint) produced
+by a one-off `sharp` conversion pass — `sharp` is deliberately not a dependency, since the derivatives
+are committed and nothing at build or run time needs it;
 `src/data/projects.ts` holds the case-study copy and maps it onto those images;
 `src/data/site.ts` holds biography, experience and contact details.
 
@@ -66,7 +70,7 @@ Artwork lives in `public/work/<project>/` as WebP (a 1600px display version and 
 - Full `prefers-reduced-motion` path — the 3D corridor and carousel fall back to static grids.
 - Keyboard-navigable lightbox, skip link, focus-visible rings, semantic landmarks.
 - Every image ships with a blurred LQIP placeholder; total artwork payload is ~8.7 MB across 66 pieces.
-- First load JS is ~102 kB shared; the WebGL scenes are dynamically imported and client-only.
+- The WebGL scenes are dynamically imported and client-only, so no three.js reaches the initial bundle.
 
 ---
 
