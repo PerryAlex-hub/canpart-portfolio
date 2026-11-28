@@ -158,7 +158,7 @@ export function CaseStudy({ project, next }: { project: HydratedProject; next: H
       <section className="px-gutter pb-20 md:pb-28">
         <div className="mb-10 flex items-end justify-between gap-6 border-t border-bone/[.1] pt-8">
           <p className="t-label text-bone/35">The work</p>
-          <p className="t-meta text-bone/35">{project.images.length} pieces — click to enlarge</p>
+          <p className="t-meta text-bone/35">{project.images.length} pieces, tap to enlarge</p>
         </div>
 
         <GalleryLayout

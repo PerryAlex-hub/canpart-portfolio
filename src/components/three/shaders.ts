@@ -115,6 +115,39 @@ export const panelFragment = /* glsl */ `
   }
 `;
 
+/* ── Contact pool: the warm light each sheet casts onto the floor ── */
+
+export const poolVertex = /* glsl */ `
+  varying vec2 vUv;
+  varying float vDepth;
+  void main() {
+    vUv = uv;
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vDepth = -mv.z;
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+export const poolFragment = /* glsl */ `
+  precision highp float;
+  uniform vec3 uColor;
+  uniform float uStrength;
+  uniform vec3 uFog;
+  varying vec2 vUv;
+  varying float vDepth;
+
+  void main() {
+    vec2 c = (vUv - 0.5) * 2.0;
+    // an elongated pool: tight across the sheet, long away from it
+    float d = length(vec2(c.x * 1.0, c.y * 0.65));
+    float pool = pow(max(0.0, 1.0 - d), 2.4);
+    float fog = smoothstep(10.0, 46.0, vDepth);
+    float a = pool * uStrength * (1.0 - fog);
+    if (a < 0.003) discard;
+    gl_FragColor = vec4(uColor, a);
+  }
+`;
+
 /* ── Ground plane ────────────────────────────────────────────── */
 
 export const floorVertex = /* glsl */ `

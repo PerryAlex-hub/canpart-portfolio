@@ -140,7 +140,6 @@ export function Header() {
           <a href={site.linkedin} target="_blank" rel="noreferrer" className="block link-underline">
             {site.linkedinLabel}
           </a>
-          <p className="pt-2 text-bone/30">{site.location}</p>
         </div>
       </div>
     </>

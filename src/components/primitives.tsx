@@ -215,6 +215,41 @@ export function SectionLabel({
   );
 }
 
+/* ── Section ─────────────────────────────────────────────────────
+   One rhythm for the whole page: a hairline, a number, a name, then
+   room to breathe. Progression you can feel without shouting labels. */
+
+export function Section({
+  index,
+  label,
+  tone = "ink",
+  children,
+  className = "",
+  id,
+}: {
+  index: string;
+  label: string;
+  tone?: "ink" | "raised";
+  children: ReactNode;
+  className?: string;
+  id?: string;
+}) {
+  return (
+    <section
+      id={id}
+      className={`relative ${tone === "raised" ? "bg-ink-2" : "bg-ink"} py-20 md:py-32 ${className}`}
+    >
+      <div className="px-gutter">
+        <div className="mb-10 flex items-baseline gap-4 border-t border-bone/10 pt-5 md:mb-14">
+          <span className="t-label text-gold">{index}</span>
+          <span className="t-label text-bone/40">{label}</span>
+        </div>
+        {children}
+      </div>
+    </section>
+  );
+}
+
 /* ── Marquee ─────────────────────────────────────────────────── */
 
 export function Marquee({

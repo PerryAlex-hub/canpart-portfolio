@@ -47,15 +47,16 @@ const frag = /* glsl */ `
     col.g = texture2D(uTexture, uv).g;
     col.b = texture2D(uTexture, uv - vec2(split, 0.0)).b;
 
-    float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
-    col = mix(mix(vec3(0.05, 0.03, 0.02), uAccent * 0.9, lum), col, uFocus);
+    // never tint the work: the artwork reads true, and depth comes from a
+    // gentle dim plus a warm edge rather than a colour wash
+    col = mix(col * 0.62, col, uFocus);
 
-    // rounded corner mask
     vec2 q = abs(vUv - 0.5) * 2.0;
-    float r = 0.965;
-    float corner = 1.0 - smoothstep(r, 1.0, max(q.x, q.y));
+    float corner = 1.0 - smoothstep(0.965, 1.0, max(q.x, q.y));
+    float edge = smoothstep(0.93, 1.0, max(q.x, q.y));
+    col = mix(col, uAccent, edge * 0.35 * uFocus);
 
-    float a = corner * mix(0.42, 1.0, uFocus);
+    float a = corner * mix(0.78, 1.0, uFocus);
     gl_FragColor = vec4(col, a);
   }
 `;
@@ -81,8 +82,8 @@ function Slide({
     tex.anisotropy = 4;
   }, [tex]);
 
-  const h = 2.5;
-  const w = Math.min(h * item.ratio, 3.4);
+  const h = 2.7;
+  const w = Math.min(h * item.ratio, 3.6);
   const step = (Math.PI * 2) / total;
 
   const uniforms = useMemo(
@@ -109,11 +110,11 @@ function Slide({
 
     const facing = Math.cos(a); // 1 when directly in front
     const focus = Math.max(0, facing);
-    uniforms.uFocus.value = lerp(uniforms.uFocus.value, Math.pow(focus, 1.6), 0.12);
+    uniforms.uFocus.value = lerp(uniforms.uFocus.value, Math.pow(focus, 0.7), 0.12);
     uniforms.uSpin.value = lerp(uniforms.uSpin.value, s.velocity * 6, 0.1);
     uniforms.uTime.value += dt;
 
-    const sc = 0.86 + focus * 0.2;
+    const sc = 0.9 + focus * 0.28;
     group.current.scale.setScalar(lerp(group.current.scale.x, sc, 0.1));
     group.current.position.y = Math.sin(a * 2) * 0.1;
   });

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { projects } from "@/data/projects";
-import { ArrowLabel, Reveal, SectionLabel, Shot } from "../primitives";
+import { ArrowLabel, Section, Shot } from "../primitives";
 import { lerp, useMedia } from "@/lib/hooks";
 
 export function SelectedWork() {
@@ -39,9 +39,9 @@ export function SelectedWork() {
   }, [isTouch]);
 
   return (
-    <section className="relative px-gutter py-24 md:py-32">
+    <Section index="02" label="Selected work" tone="raised">
       <div className="mb-10 flex flex-wrap items-end justify-between gap-5 md:mb-14">
-        <h2 className="t-display text-[clamp(2rem,8vw,5.5rem)] leading-[0.86]">Selected work</h2>
+        <h2 className="t-display text-[clamp(2rem,8vw,5.5rem)] leading-[0.86]">Eight case studies</h2>
         <Link
           href="/work/"
           className="group/al t-label inline-flex items-center gap-2 border-b border-bone/25 pb-1 transition-colors hover:border-gold hover:text-gold"
@@ -148,6 +148,6 @@ export function SelectedWork() {
           ))}
         </div>
       )}
-    </section>
+    </Section>
   );
 }

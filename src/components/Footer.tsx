@@ -2,92 +2,90 @@
 
 import Link from "next/link";
 import { navLinks, site, socials } from "@/data/site";
-import { ArrowLabel, Kinetic, Magnetic, Marquee, Reveal } from "./primitives";
+import { Kinetic, Magnetic, Reveal } from "./primitives";
 
 export function Footer() {
-  const year = 2026;
   return (
-    <footer className="relative overflow-hidden border-t border-bone/[.08] bg-ink-2">
-      <div aria-hidden className="pointer-events-none absolute inset-0 mesh-glow opacity-50" />
+    <footer className="relative overflow-hidden border-t border-bone/10 bg-ink-2">
+      <div aria-hidden className="pointer-events-none absolute inset-0 warm-glow opacity-40" />
 
-      <div className="relative px-gutter pt-20 md:pt-28">
-        <Reveal>
-          <p className="t-label mb-6 text-bone/40">Let&apos;s make something</p>
-        </Reveal>
+      {/* ── Call to action ─────────────────────────────────────── */}
+      <div className="relative px-gutter pt-16 md:pt-24">
+        <p className="t-label mb-5 text-bone/40">Got something to make?</p>
 
-        <Magnetic strength={0.12}>
+        <Magnetic strength={0.1}>
           <Link href="/contact/" className="group block">
             <Kinetic
               as="h2"
               text="Start a project"
-              className="t-display block text-[clamp(2.75rem,12vw,10rem)] leading-[0.85] transition-colors duration-500 group-hover:text-gold"
+              className="t-display block text-[clamp(2.5rem,12.5vw,9rem)] leading-[0.86] transition-colors duration-500 group-hover:text-gold"
             />
           </Link>
         </Magnetic>
 
-        <div className="mt-14 grid gap-10 border-t border-bone/[.08] pt-10 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <p className="t-label mb-4 text-bone/35">Contact</p>
-            <ul className="space-y-2">
-              {socials.map((s) => (
-                <li key={s.label}>
-                  <a
-                    href={s.href}
-                    target={s.href.startsWith("http") ? "_blank" : undefined}
-                    rel="noreferrer"
-                    className="group/al inline-flex items-baseline gap-3 text-[0.95rem] text-bone/70 transition-colors hover:text-bone"
-                  >
-                    <span className="t-label w-20 shrink-0 text-bone/30">{s.label}</span>
-                    <ArrowLabel>
-                      <span className="link-underline">{s.handle}</span>
-                    </ArrowLabel>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+        <p className="mt-6 max-w-[42ch] text-[0.975rem] leading-relaxed text-bone/60">
+          {site.brand} is the independent design practice of {site.shortName}. Brand communication, event identity
+          and publication design, for clients anywhere.
+        </p>
+      </div>
 
-          <div className="md:col-span-3">
-            <p className="t-label mb-4 text-bone/35">Index</p>
-            <ul className="space-y-2">
-              {navLinks.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className="text-[0.95rem] text-bone/60 transition-colors hover:text-bone">
-                    <span className="link-underline">{l.label}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+      {/* ── Contact, stacked and tappable on mobile ───────────── */}
+      <ul className="relative mt-12 border-t border-bone/10">
+        {socials.map((s, i) => (
+          <Reveal key={s.label} as="li" delay={i * 70} className="border-b border-bone/10">
+            <a
+              href={s.href}
+              target={s.href.startsWith("http") ? "_blank" : undefined}
+              rel="noreferrer"
+              className="group flex items-center justify-between gap-4 px-gutter py-5 transition-colors duration-400 hover:bg-bone/[.03]"
+            >
+              <span className="min-w-0">
+                <span className="t-label block text-bone/35">{s.label}</span>
+                <span className="mt-1.5 block truncate text-[0.95rem] text-bone/80 transition-colors group-hover:text-gold md:text-[1.05rem]">
+                  {s.handle}
+                </span>
+              </span>
+              <svg viewBox="0 0 16 16" aria-hidden className="h-4 w-4 shrink-0 text-bone/30 transition-all duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-gold">
+                <path d="M4 12L12 4M12 4H5.5M12 4V10.5" stroke="currentColor" strokeWidth="1.5" fill="none" />
+              </svg>
+            </a>
+          </Reveal>
+        ))}
+      </ul>
 
-          <div className="md:col-span-4">
-            <p className="t-label mb-4 text-bone/35">Studio</p>
-            <p className="max-w-[34ch] text-[0.95rem] leading-relaxed text-bone/60">
-              {site.brand} is the independent practice of {site.shortName} — brand communication, event identity and
-              publication design, working from {site.location}.
-            </p>
-            <p className="t-meta mt-4 inline-flex items-center gap-2 text-emerald">
-              <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald" />
-              {site.availability}
-            </p>
-          </div>
+      {/* ── Nav + status ──────────────────────────────────────── */}
+      <div className="relative flex flex-col gap-8 px-gutter py-10 sm:flex-row sm:items-start sm:justify-between">
+        <nav aria-label="Footer">
+          <p className="t-label mb-4 text-bone/35">Pages</p>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2">
+            {navLinks.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="text-[0.95rem] text-bone/65 transition-colors hover:text-bone">
+                  <span className="link-underline">{l.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="sm:text-right">
+          <p className="t-label mb-4 text-bone/35">Status</p>
+          <p className="inline-flex items-center gap-2 text-[0.95rem] text-emerald">
+            <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald" />
+            {site.availability}
+          </p>
         </div>
       </div>
 
-      <div className="relative mt-16 border-y border-bone/[.08] py-5">
-        <Marquee
-          items={[site.brand, site.shortName, site.role, site.location, "Est. 2020"]}
-          duration={48}
-          separator="/"
-          className="t-display text-[clamp(1.75rem,5vw,3.5rem)] text-bone/[.09]"
-        />
+      {/* ── Wordmark ──────────────────────────────────────────── */}
+      <div className="relative select-none overflow-hidden border-t border-bone/10 px-gutter pt-8">
+        <span aria-hidden className="t-display block text-[clamp(3.5rem,21vw,16rem)] leading-[0.78] text-bone/[.07]">
+          {site.brand}
+        </span>
       </div>
 
-      <div className="relative flex flex-col gap-3 px-gutter py-6 t-meta text-bone/30 sm:flex-row sm:items-center sm:justify-between">
-        <p>
-          © {year} {site.name}
-        </p>
-        <p>All work shown is the property of its respective clients.</p>
+      <div className="relative flex flex-col gap-2 px-gutter pb-8 pt-5 t-meta text-bone/30 sm:flex-row sm:items-center sm:justify-between">
+        <p>© 2026 {site.name}</p>
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}

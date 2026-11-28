@@ -2,19 +2,19 @@
 
 import { site } from "@/data/site";
 import { stats } from "@/data/projects";
-import { Kinetic, Reveal } from "../primitives";
+import { Kinetic, Reveal, Section } from "../primitives";
 
 export function Statement() {
   return (
-    <section className="relative px-gutter py-20 md:py-28">
+    <Section index="01" label="Position">
       <Kinetic
         as="p"
         text={site.manifesto[0]}
-        className="t-serif block max-w-[16ch] text-[clamp(2rem,7vw,5rem)] leading-[1.02]"
+        className="t-serif block max-w-[15ch] text-[clamp(2rem,7.2vw,5rem)] leading-[1.02]"
         stagger={38}
       />
 
-      <div className="mt-14 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-bone/10 pt-10 md:mt-20 md:grid-cols-4">
+      <div className="mt-14 grid grid-cols-2 gap-x-6 gap-y-9 border-t border-bone/10 pt-10 md:mt-20 md:grid-cols-4">
         {stats.map((s, i) => (
           <Reveal key={s.label} delay={i * 80}>
             <div className="t-display text-[clamp(2rem,5vw,3.5rem)] leading-none text-gold">{s.value}</div>
@@ -22,6 +22,6 @@ export function Statement() {
           </Reveal>
         ))}
       </div>
-    </section>
+    </Section>
   );
 }

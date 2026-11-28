@@ -81,7 +81,7 @@ export function WorkIndex() {
               className="t-label rounded-full border px-3 py-1.5"
               style={{ borderColor: `${current?.accent}55`, color: current?.accent }}
             >
-              {current?.index} — {current?.discipline}
+              {current?.index} · {current?.discipline}
             </span>
             <span className="t-display-tight text-[clamp(1.25rem,4vw,2.5rem)]">{current?.title}</span>
           </div>

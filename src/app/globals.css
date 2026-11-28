@@ -104,6 +104,25 @@ html.lenis body {
   text-transform: uppercase;
 }
 
+/* The name block. Sized and narrowed so the longest word always fits the
+   gutter on a phone, then given room to breathe from md up. */
+.t-display-fit {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 84%;
+  font-size: clamp(2.5rem, 13.4vw, 11rem);
+  line-height: 0.84;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 768px) {
+  .t-display-fit {
+    font-stretch: 104%;
+    letter-spacing: -0.035em;
+  }
+}
+
 .t-display-tight {
   font-family: var(--font-display);
   font-weight: 800;

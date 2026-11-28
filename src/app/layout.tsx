@@ -38,8 +38,8 @@ const jetbrains = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.shortName} — ${site.role}`,
-    template: `%s — ${site.shortName}`,
+    default: `${site.shortName} · ${site.role}`,
+    template: `%s · ${site.shortName}`,
   },
   description: site.summary,
   keywords: [
@@ -112,7 +112,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               telephone: site.phone,
               url: site.url,
               sameAs: [site.linkedin],
-              address: { "@type": "PostalAddress", addressLocality: "Akure", addressCountry: "NG" },
               knowsAbout: [
                 "Graphic Design",
                 "Brand Identity",

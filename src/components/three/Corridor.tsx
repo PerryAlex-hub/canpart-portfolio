@@ -10,6 +10,8 @@ import {
   floorVertex,
   panelFragment,
   panelVertex,
+  poolFragment,
+  poolVertex,
 } from "./shaders";
 import { clamp, lerp } from "@/lib/hooks";
 
@@ -50,8 +52,8 @@ type Layout = {
 function layoutFor(aspect: number): Layout {
   const narrow = aspect < 1.12;
   return narrow
-    ? { narrow, sideX: 1.05, rot: 0.24, panelH: 2.0, maxW: 2.6, spacing: 7.2 }
-    : { narrow, sideX: clamp(1.45 + aspect * 0.95, 2.3, 3.35), rot: 0.34, panelH: 3.1, maxW: 4.8, spacing: 7.0 };
+    ? { narrow, sideX: 1.0, rot: 0.24, panelH: 2.25, maxW: 2.75, spacing: 7.4 }
+    : { narrow, sideX: clamp(1.45 + aspect * 0.95, 2.3, 3.35), rot: 0.34, panelH: 3.35, maxW: 5.0, spacing: 7.2 };
 }
 
 function useLayout(): Layout {
@@ -192,6 +194,15 @@ function Panel({
   const uMain = useMemo(() => makeUniforms(0), [texture]); // eslint-disable-line react-hooks/exhaustive-deps
   const uRefl = useMemo(() => makeUniforms(1), [texture]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const uPool = useMemo(
+    () => ({
+      uColor: { value: new THREE.Color(item.accent) },
+      uStrength: { value: 0 },
+      uFog: { value: FOG.clone() },
+    }),
+    [item.accent],
+  );
+
   useEffect(() => {
     uMain.uPlaneSize.value.set(w, h);
     uRefl.uPlaneSize.value.set(w, h);
@@ -209,6 +220,8 @@ function Panel({
 
     hoverRef.current = lerp(hoverRef.current, hovered ? 1 : 0, 0.12);
     const vel = clamp(d.v * 0.1, -1.3, 1.3);
+
+    uPool.uStrength.value = lerp(uPool.uStrength.value, passing * 0.5, 0.16);
 
     for (const u of [uMain, uRefl]) {
       u.uTime.value += dt;
@@ -253,6 +266,25 @@ function Panel({
           transparent
           depthWrite={false}
           side={THREE.DoubleSide}
+          toneMapped={false}
+        />
+      </mesh>
+
+      {/* the light this sheet throws onto the floor */}
+      <mesh
+        position={[0, FLOOR_Y + 0.012, 0.6]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        raycast={() => null}
+        renderOrder={-1}
+      >
+        <planeGeometry args={[w * 1.35, 3.4]} />
+        <shaderMaterial
+          uniforms={uPool}
+          vertexShader={poolVertex}
+          fragmentShader={poolFragment}
+          transparent
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
           toneMapped={false}
         />
       </mesh>

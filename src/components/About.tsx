@@ -29,8 +29,7 @@ export function About() {
         <div className="mt-10 grid gap-8 border-t border-bone/10 pt-8 md:grid-cols-12">
           <p className="max-w-[44ch] text-[1.0625rem] leading-relaxed text-bone/70 md:col-span-6">{site.summary}</p>
           <dl className="grid grid-cols-2 gap-5 md:col-span-5 md:col-start-8">
-            <Fact label="Based in" value={site.location} />
-            <Fact label="Since" value="2020" />
+            <Fact label="Practising since" value="2020" />
             <Fact label="Languages" value={languages.map((l) => l.name).join(", ")} />
             <Fact label="Status" value="Open to work" accent />
           </dl>

@@ -60,7 +60,7 @@ export function Contact() {
         <div className="mt-14 grid gap-10 border-t border-bone/[.1] pt-10 md:grid-cols-12">
           <Reveal className="md:col-span-5">
             <p className="max-w-[36ch] text-[1.05rem] leading-relaxed text-bone/70">
-              Send a brief, a half-formed idea or a deadline — whichever you have.
+              Send a brief, a half formed idea, or just a deadline.
             </p>
             <p className="t-meta mt-6 inline-flex items-center gap-2 text-emerald">
               <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald" />
@@ -102,7 +102,7 @@ export function Contact() {
       <section className="border-t border-bone/[.08] px-gutter py-12">
         <div className="flex flex-wrap items-end justify-between gap-8">
           <div>
-            <p className="t-label mb-2 text-bone/30">Local time — {site.location}</p>
+            <p className="t-label mb-2 text-bone/30">Local time</p>
             <span ref={clock} className="t-display text-[clamp(2.25rem,7vw,4.5rem)] tabular-nums leading-none">
               {time}
             </span>
