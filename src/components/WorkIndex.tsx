@@ -96,7 +96,7 @@ export function WorkIndex() {
               key={d}
               type="button"
               onClick={() => setFilter(d)}
-              className="rounded-full border px-4 py-2 t-label transition-all duration-400"
+              className="shrink-0 whitespace-nowrap rounded-full border px-4 py-2 t-label transition-all duration-400"
               style={{
                 borderColor: filter === d ? "var(--color-gold)" : "rgba(242,239,231,.14)",
                 color: filter === d ? "var(--color-gold)" : "rgba(242,239,231,.5)",

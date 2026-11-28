@@ -103,7 +103,7 @@ export function About() {
             <p className="t-label mb-5 text-bone/35">Toolkit</p>
             <ul className="flex flex-wrap gap-2">
               {tools.map((t) => (
-                <li key={t.name} className="rounded-full border border-bone/15 px-3.5 py-1.5 text-sm text-bone/65">
+                <li key={t.name} className="shrink-0 whitespace-nowrap rounded-full border border-bone/15 px-3.5 py-1.5 text-sm text-bone/65">
                   {t.name}
                 </li>
               ))}
@@ -114,7 +114,7 @@ export function About() {
             <p className="t-label mb-5 text-bone/35">Strengths</p>
             <ul className="flex flex-wrap gap-2">
               {softSkills.map((s) => (
-                <li key={s} className="rounded-full border border-bone/15 px-3.5 py-1.5 text-sm text-bone/65">
+                <li key={s} className="shrink-0 whitespace-nowrap rounded-full border border-bone/15 px-3.5 py-1.5 text-sm text-bone/65">
                   {s}
                 </li>
               ))}

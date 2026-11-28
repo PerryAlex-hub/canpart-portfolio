@@ -123,7 +123,7 @@ export function CaseStudy({ project, next }: { project: HydratedProject; next: H
                 {project.deliverables.map((d) => (
                   <li
                     key={d}
-                    className="t-meta rounded-full border px-3 py-1.5"
+                    className="t-meta shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5"
                     style={{ borderColor: `${project.accent}3a`, color: `${project.accent}` }}
                   >
                     {d}

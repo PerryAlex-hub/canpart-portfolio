@@ -26,7 +26,7 @@ export function Craft() {
             <h3 className="t-display-tight mt-4 text-[clamp(1.35rem,3.4vw,2.1rem)]">{c.title}</h3>
             <ul className="mt-4 flex flex-wrap gap-2">
               {c.tags.map((t) => (
-                <li key={t} className="t-meta rounded-full border border-bone/15 px-3 py-1 text-bone/55">
+                <li key={t} className="t-meta shrink-0 whitespace-nowrap rounded-full border border-bone/15 px-3 py-1 text-bone/55">
                   {t}
                 </li>
               ))}
@@ -38,7 +38,7 @@ export function Craft() {
       <div className="mt-12 flex flex-wrap items-center gap-2">
         <span className="t-label mr-2 text-bone/35">Tools</span>
         {tools.map((t) => (
-          <span key={t.name} className="t-meta rounded-full border border-bone/15 px-3 py-1.5 text-bone/55">
+          <span key={t.name} className="t-meta shrink-0 whitespace-nowrap rounded-full border border-bone/15 px-3 py-1.5 text-bone/55">
             {t.name}
           </span>
         ))}
@@ -60,14 +60,14 @@ export function Palette() {
         <h2 className="t-display max-w-[12ch] text-[clamp(1.85rem,6vw,4rem)]">Lifted from the work</h2>
       </div>
 
-      <div className="mt-10 overflow-x-auto px-gutter [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <ul className="flex min-w-max gap-2">
+      <div className="mt-10 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <ul className="flex min-w-max gap-2 px-gutter">
           {projects.map((proj, i) => (
-            <li key={proj.slug}>
+            <li key={proj.slug} className="shrink-0">
               <button
                 type="button"
                 onClick={() => setActive(i)}
-                className="rounded-full border px-4 py-2 t-label transition-all duration-400"
+                className="whitespace-nowrap rounded-full border px-4 py-2 t-label transition-all duration-400"
                 style={{
                   borderColor: active === i ? proj.accent : "rgba(244,239,228,.14)",
                   color: active === i ? proj.accent : "rgba(244,239,228,.5)",
