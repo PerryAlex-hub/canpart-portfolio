@@ -5,7 +5,7 @@ import { site } from "@/data/site";
 import { SmoothScroll } from "@/lib/scroll";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { Cursor, ProgressRail, Veil } from "@/components/Chrome";
+import { ProgressRail, Veil } from "@/components/Chrome";
 
 const archivo = Archivo({
   subsets: ["latin"],
@@ -92,7 +92,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <SmoothScroll>
           <ProgressRail />
-          <Cursor />
+
           <Header />
           <Veil>
             <main id="main">{children}</main>

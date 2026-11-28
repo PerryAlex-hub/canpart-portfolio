@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { HydratedProject } from "@/data/projects";
-import { ArrowLabel, Kinetic, Reveal, SectionLabel, Shot } from "./primitives";
+import { ArrowLabel, Kinetic, Reveal, Shot } from "./primitives";
 import { Lightbox } from "./Lightbox";
 import { useReducedMotion } from "@/lib/hooks";
 
@@ -103,7 +103,7 @@ export function CaseStudy({ project, next }: { project: HydratedProject; next: H
       <section className="px-gutter py-20 md:py-28">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
-            <SectionLabel index="01">The brief</SectionLabel>
+            <p className="t-label text-bone/35">The brief</p>
             <Reveal delay={80}>
               <p className="t-serif mt-6 text-[clamp(1.35rem,2.6vw,1.9rem)] leading-[1.25] text-bone/85">
                 {project.brief}
@@ -112,7 +112,7 @@ export function CaseStudy({ project, next }: { project: HydratedProject; next: H
           </div>
 
           <div className="md:col-span-6 md:col-start-7">
-            <SectionLabel index="02">The approach</SectionLabel>
+            <p className="t-label text-bone/35">The approach</p>
             <Reveal delay={140}>
               <p className="mt-6 text-[1.05rem] leading-relaxed text-bone/65">{project.approach}</p>
             </Reveal>
@@ -136,7 +136,7 @@ export function CaseStudy({ project, next }: { project: HydratedProject; next: H
 
         {/* palette */}
         <Reveal delay={120} className="mt-16">
-          <p className="t-label mb-4 text-bone/35">Palette, sampled from the artwork</p>
+          <p className="t-label mb-4 text-bone/35">Palette</p>
           <div className="flex overflow-hidden rounded-sm">
             {project.palette.map((c) => (
               <div
@@ -157,7 +157,7 @@ export function CaseStudy({ project, next }: { project: HydratedProject; next: H
       {/* ── Gallery ────────────────────────────────────────────── */}
       <section className="px-gutter pb-20 md:pb-28">
         <div className="mb-10 flex items-end justify-between gap-6 border-t border-bone/[.1] pt-8">
-          <SectionLabel index="03">The work</SectionLabel>
+          <p className="t-label text-bone/35">The work</p>
           <p className="t-meta text-bone/35">{project.images.length} pieces — click to enlarge</p>
         </div>
 
@@ -173,7 +173,7 @@ export function CaseStudy({ project, next }: { project: HydratedProject; next: H
       <section className="border-t border-bone/[.08] px-gutter py-20 md:py-24">
         <div className="grid gap-10 md:grid-cols-12">
           <div className="md:col-span-4">
-            <SectionLabel index="04">Outcome</SectionLabel>
+            <p className="t-label text-bone/35">Outcome</p>
           </div>
           <ul className="md:col-span-8">
             {project.outcome.map((o, i) => (
@@ -188,7 +188,7 @@ export function CaseStudy({ project, next }: { project: HydratedProject; next: H
 
       {/* ── Next ───────────────────────────────────────────────── */}
       <section className="relative overflow-hidden">
-        <Link href={`/work/${next.slug}/`} data-cursor="Next" className="group block">
+        <Link href={`/work/${next.slug}/`} className="group block">
           <div className="relative h-[52svh] min-h-[320px] w-full overflow-hidden">
             <Shot
               src={next.cover.src}
@@ -290,7 +290,7 @@ function GalleryLayout({
                   <button
                     type="button"
                     onClick={() => onOpen(idx)}
-                    data-cursor="Enlarge"
+                   
                     className="block w-full overflow-hidden rounded-sm"
                     aria-label={img.caption ?? `Open image ${idx + 1}`}
                   >

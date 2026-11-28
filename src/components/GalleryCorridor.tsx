@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { corridorShots } from "@/data/projects";
 import { useMedia, useReducedMotion, clamp } from "@/lib/hooks";
-import { Shot, SectionLabel } from "./primitives";
+import { Shot } from "./primitives";
 import type { CorridorItem } from "./three/Corridor";
 
 const CorridorCanvas = dynamic(() => import("./three/Corridor").then((m) => m.CorridorCanvas), {
@@ -34,7 +34,7 @@ export function GalleryCorridor() {
     return source.map(({ shot, project }) => ({
       url: shot.thumb,
       ratio: shot.ratio,
-      title: shot.caption ?? project.title,
+      title: project.title,
       index: project.index,
       discipline: project.discipline,
       accent: project.accent,
@@ -42,7 +42,6 @@ export function GalleryCorridor() {
     }));
   }, [isNarrow]);
 
-  /* scroll → drive */
   useEffect(() => {
     if (reduced) return;
     let raf = 0;
@@ -52,8 +51,7 @@ export function GalleryCorridor() {
       const el = wrapRef.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const span = r.height - vh;
+      const span = r.height - window.innerHeight;
       const p = clamp(span > 0 ? -r.top / span : 0);
 
       drive.current.v = (p - last) * 1200;
@@ -92,131 +90,90 @@ export function GalleryCorridor() {
   return (
     <section
       ref={wrapRef}
-      aria-label="Three-dimensional archive"
+      aria-label="The hall — three-dimensional archive"
       className="relative"
-      style={{ height: `${Math.max(items.length * 42, 600)}vh` }}
+      style={{ height: `${Math.max(items.length * 40, 600)}vh` }}
     >
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
-        {/* canvas */}
         <div className="absolute inset-0">
           {mounted && (
             <CorridorCanvas
               items={items}
               drive={drive}
-              colors={["#0e6e7f", "#1e73be", "#f26522"]}
               onActivate={(i) => router.push(items[i].href)}
               onHover={setHovered}
             />
           )}
         </div>
 
-        {/* vignette */}
+        {/* edge darkening only — the scene carries itself */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(130% 90% at 50% 50%, transparent 38%, rgba(4,6,12,.55) 76%, rgba(4,6,12,.95) 100%)",
+              "radial-gradient(135% 100% at 50% 45%, transparent 48%, rgba(10,7,5,.5) 82%, rgba(10,7,5,.9) 100%)",
           }}
         />
 
-        {/* HUD scrims — keep the overlay legible over bright artwork */}
+        {/* keeps the caption readable when a sheet sweeps past behind it */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-48"
-          style={{ background: "linear-gradient(to bottom, rgba(4,6,12,.82), transparent)" }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3"
+          style={{ background: "linear-gradient(to top, rgba(10,7,5,.92), rgba(10,7,5,.55) 45%, transparent)" }}
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-56"
-          style={{ background: "linear-gradient(to top, rgba(4,6,12,.9), transparent)" }}
+          className="pointer-events-none absolute inset-x-0 top-0 h-32"
+          style={{ background: "linear-gradient(to bottom, rgba(10,7,5,.8), transparent)" }}
         />
 
-        {/* HUD */}
-        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-gutter">
-          <div className="flex items-start justify-between gap-6">
-            <div>
-              <SectionLabel index="III">The Archive</SectionLabel>
-              <p className="t-meta mt-3 max-w-[22ch] text-bone/45">
-                Scroll to travel. Click any piece to open its case study.
-              </p>
-            </div>
-            <div className="text-right">
-              <div className="t-label text-bone/40">Depth</div>
-              <div
-                className="t-display mt-2 text-[clamp(2rem,5vw,3.75rem)] tabular-nums"
-                style={{ color: current?.accent }}
-              >
-                {String(Math.round(progress * 100)).padStart(3, "0")}
-              </div>
-            </div>
+        {/* HUD — index, title, position. Nothing else. */}
+        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-gutter pb-8 pt-20 md:pb-gutter md:pt-gutter">
+          <div className="flex items-start justify-between gap-4">
+            <span className="t-label text-bone/35">The Hall</span>
+            <span
+              className="t-display text-[clamp(1.5rem,4vw,2.75rem)] leading-none tabular-nums"
+              style={{ color: "var(--color-gold)" }}
+            >
+              {String(Math.round(progress * 100)).padStart(2, "0")}
+            </span>
           </div>
 
-          <div className="flex items-end justify-between gap-6">
-            <div className="max-w-[46ch]">
-              <div className="mb-3">
-                <span
-                  key={current?.title}
-                  className="t-label inline-flex items-center gap-2 rounded-full border px-3 py-1.5 leading-[1.5] backdrop-blur-sm"
-                  style={{
-                    borderColor: `${current?.accent}55`,
-                    color: current?.accent,
-                    background: `${current?.accent}12`,
-                  }}
-                >
-                  <span
-                    className="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
-                    style={{ background: current?.accent }}
-                  />
-                  {current?.index} — {current?.discipline}
-                </span>
-              </div>
-              <h3
-                key={`t-${current?.title}`}
-                className="t-display-tight text-[clamp(1.25rem,4vw,3rem)] leading-[0.96]"
-              >
-                {current?.title}
-              </h3>
-            </div>
-
-            <div className="hidden shrink-0 items-center gap-4 md:flex">
-              <span className="t-label text-bone/40">
-                {String((hovered ?? active) + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
+          <div>
+            <span className="t-label block text-gold/70">
+              {current?.index} · {current?.discipline}
+            </span>
+            <h3 className="t-display-tight mt-2 max-w-[14ch] text-[clamp(1.75rem,6vw,4rem)]">
+              {current?.title}
+            </h3>
+            <div className="mt-4 flex items-center gap-3">
+              <span className="t-meta text-bone/30">
+                {String((hovered ?? active) + 1).padStart(2, "0")}/{items.length}
               </span>
-              <div className="relative h-px w-40 bg-bone/15">
-                <div
-                  className="absolute inset-y-0 left-0 transition-[width] duration-150"
-                  style={{ width: `${progress * 100}%`, background: current?.accent }}
+              <span className="relative block h-px w-24 bg-bone/15 md:w-40">
+                <span
+                  className="absolute inset-y-0 left-0 bg-gold transition-[width] duration-150"
+                  style={{ width: `${progress * 100}%` }}
                 />
-              </div>
+              </span>
             </div>
           </div>
         </div>
-
       </div>
     </section>
   );
 }
 
-/* ── Static fallback ──────────────────────────────────────────── */
-
 function CorridorFallback() {
   return (
-    <section className="px-gutter py-24">
-      <SectionLabel index="III" className="mb-10">
-        The Archive
-      </SectionLabel>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+    <section className="px-gutter py-20">
+      <p className="t-label mb-8 text-bone/35">The Hall</p>
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
         {corridorShots.slice(0, 12).map(({ shot, project }) => (
           <Link key={shot.src} href={`/work/${project.slug}/`} className="group block">
-            <Shot
-              src={shot.thumb}
-              lqip={shot.lqip}
-              alt={shot.caption ?? project.title}
-              ratio={1}
-              className="rounded-sm"
-            />
-            <p className="t-meta mt-2 text-bone/50">{project.title}</p>
+            <Shot src={shot.thumb} lqip={shot.lqip} alt={project.title} ratio={1} />
+            <p className="t-meta mt-2 text-bone/45">{project.title}</p>
           </Link>
         ))}
       </div>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { projects } from "@/data/projects";
 import { useReducedMotion } from "@/lib/hooks";
-import { ArrowLabel, Kinetic, Reveal, SectionLabel, Shot } from "./primitives";
+import { ArrowLabel, Kinetic, Reveal, Shot } from "./primitives";
 import type { RingItem } from "./three/Carousel";
 
 const CarouselCanvas = dynamic(() => import("./three/Carousel").then((m) => m.CarouselCanvas), { ssr: false });
@@ -54,21 +54,15 @@ export function WorkIndex() {
     <>
       {/* ── Masthead ───────────────────────────────────────────── */}
       <section className="relative px-gutter pb-10 pt-32 md:pt-40">
-        <SectionLabel index="Index">All Work</SectionLabel>
         <Kinetic
           as="h1"
           text="The Archive"
           className="t-display mt-6 block text-[clamp(3rem,15vw,11rem)] leading-[0.82]"
         />
-        <div className="mt-8 grid gap-6 border-t border-bone/[.08] pt-6 md:grid-cols-12">
-          <p className="max-w-[48ch] text-bone/60 md:col-span-6">
-            Eight case studies, {projects.reduce((n, p) => n + p.images.length, 0)} pieces. Event identity, brand
-            systems, Web3 editorial, publication and print — six years of client work, organised.
-          </p>
-          <p className="t-meta text-bone/35 md:col-span-6 md:text-right">
-            {reduced ? "Browse the grid below." : "Drag the ring. Click a cover to open its case study."}
-          </p>
-        </div>
+        <p className="t-meta mt-6 border-t border-bone/10 pt-5 text-bone/35">
+          {projects.length} case studies · {projects.reduce((n, p) => n + p.images.length, 0)} pieces
+          {reduced ? "" : " · drag the ring"}
+        </p>
       </section>
 
       {/* ── 3D ring ────────────────────────────────────────────── */}
@@ -104,9 +98,9 @@ export function WorkIndex() {
               onClick={() => setFilter(d)}
               className="rounded-full border px-4 py-2 t-label transition-all duration-400"
               style={{
-                borderColor: filter === d ? "var(--color-cyan)" : "rgba(242,239,231,.14)",
-                color: filter === d ? "var(--color-cyan)" : "rgba(242,239,231,.5)",
-                background: filter === d ? "rgba(63,184,232,.08)" : "transparent",
+                borderColor: filter === d ? "var(--color-gold)" : "rgba(242,239,231,.14)",
+                color: filter === d ? "var(--color-gold)" : "rgba(242,239,231,.5)",
+                background: filter === d ? "rgba(240,180,41,.10)" : "transparent",
               }}
             >
               {d}
@@ -121,7 +115,7 @@ export function WorkIndex() {
           {shown.map((p, i) => (
             <li key={p.slug} className={i % 2 === 1 ? "md:mt-24" : undefined}>
               <Reveal variant="scale" delay={(i % 2) * 90}>
-                <Link href={`/work/${p.slug}/`} data-cursor="Open" className="group block">
+                <Link href={`/work/${p.slug}/`} className="group block">
                   <div className="relative overflow-hidden rounded-sm">
                     <Shot
                       src={p.cover.src}

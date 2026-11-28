@@ -1,39 +1,35 @@
 /**
- * Shared GLSL for the gallery planes.
+ * "The Hall" — GLSL for the scroll-driven gallery.
  *
- * The vertex stage bends each plane around the corridor axis and adds a
- * velocity-driven ripple, so fast scrolling physically deforms the artwork.
- * The fragment stage does aspect-correct "cover" cropping, a soft vignette,
- * a subtle RGB split that scales with scroll velocity, and a reveal wipe.
+ * The scene reads as a real space because of three cues working together:
+ * a ground plane with a receding grid, mirrored artwork in that ground,
+ * and warm distance fog. The panels themselves stand ON the floor rather
+ * than floating, which is what makes the depth legible.
  */
 
-export const planeVertex = /* glsl */ `
+/* ── Artwork panel ───────────────────────────────────────────── */
+
+export const panelVertex = /* glsl */ `
   uniform float uTime;
   uniform float uVelocity;
-  uniform float uBend;
-  uniform float uFocus;
   uniform float uHover;
 
   varying vec2 vUv;
   varying float vDepth;
+  varying vec3 vWorld;
 
   void main() {
     vUv = uv;
-
     vec3 p = position;
 
-    // barrel bend around the corridor axis
-    float bx = p.x / max(uBend, 0.0001);
-    p.z -= (1.0 - cos(bx)) * uBend * 0.55;
-
-    // velocity ripple — stronger at the edges of the plane
+    // the sheet flexes with scroll velocity — strongest at the free edges
     float edge = abs(uv.x - 0.5) * 2.0;
-    p.z += sin(uv.y * 3.1415 + uTime * 0.6) * uVelocity * 0.5 * edge;
-    p.x += uVelocity * 0.22 * (uv.y - 0.5);
+    p.z += sin(uv.y * 3.1415) * uVelocity * 0.35 * edge;
+    p.z += sin(uTime * 0.4 + uv.y * 2.0) * 0.02;
+    p.z += uHover * 0.22;
 
-    // gentle breathing + hover lift
-    p.z += sin(uTime * 0.5 + p.y * 0.8) * 0.035;
-    p.z += uHover * 0.5;
+    vec4 world = modelMatrix * vec4(p, 1.0);
+    vWorld = world.xyz;
 
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     vDepth = -mv.z;
@@ -41,23 +37,26 @@ export const planeVertex = /* glsl */ `
   }
 `;
 
-export const planeFragment = /* glsl */ `
+export const panelFragment = /* glsl */ `
   precision highp float;
 
   uniform sampler2D uTexture;
   uniform vec2 uPlaneSize;
   uniform vec2 uImageSize;
+  uniform float uTime;
   uniform float uVelocity;
   uniform float uOpacity;
   uniform float uHover;
   uniform float uReveal;
-  uniform vec3 uTint;
-  uniform float uGrayscale;
+  uniform float uReflection;   // 1.0 when drawing the mirrored copy
+  uniform float uFloorY;
+  uniform vec3 uFog;
+  uniform vec3 uAccent;
 
   varying vec2 vUv;
   varying float vDepth;
+  varying vec3 vWorld;
 
-  // aspect-correct cover mapping
   vec2 coverUv(vec2 uv, vec2 planeSize, vec2 imageSize) {
     vec2 s = planeSize / imageSize;
     float scale = max(s.x, s.y);
@@ -68,41 +67,106 @@ export const planeFragment = /* glsl */ `
 
   void main() {
     vec2 uv = coverUv(vUv, uPlaneSize, uImageSize);
+    uv = (uv - 0.5) * (1.0 - uHover * 0.04) + 0.5;
 
-    // slight hover zoom toward the centre
-    uv = (uv - 0.5) * (1.0 - uHover * 0.06) + 0.5;
-
-    float split = clamp(abs(uVelocity), 0.0, 1.0) * 0.012 + uHover * 0.002;
+    // chromatic split scales with scroll speed
+    float split = clamp(abs(uVelocity), 0.0, 1.0) * 0.009;
     vec3 col;
     col.r = texture2D(uTexture, uv + vec2(split, 0.0)).r;
     col.g = texture2D(uTexture, uv).g;
     col.b = texture2D(uTexture, uv - vec2(split, 0.0)).b;
+    float texA = texture2D(uTexture, uv).a;
 
-    float alpha = texture2D(uTexture, uv).a;
+    // warm gallery light: a soft gradient across the sheet
+    float light = mix(1.06, 0.80, vUv.y);
+    col *= light;
 
-    // desaturate when not focused
-    float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
-    col = mix(col, vec3(lum) * uTint, uGrayscale * (1.0 - uHover));
+    float alpha = uOpacity * texA;
 
-    // vignette on the plane itself
-    vec2 c = vUv - 0.5;
-    float vig = smoothstep(0.78, 0.26, length(c));
-    col *= mix(0.74, 1.0, vig);
+    if (uReflection > 0.5) {
+      // the mirrored copy: dimmer, warmer, and dissolving as it travels
+      // away from the floor line
+      float drop = clamp((uFloorY - vWorld.y) / 2.6, 0.0, 1.0);
+      col = mix(col, uFog, 0.35);
+      col *= 0.55;
+      alpha *= (1.0 - drop) * 0.4;
 
-    // depth haze toward the corridor vanishing point
-    float haze = smoothstep(9.0, 38.0, vDepth);
-    col = mix(col, vec3(0.018, 0.028, 0.055), haze * 0.78);
+      // a little horizontal smear so it reads as a wet floor, not a copy
+      vec2 smeared = uv + vec2(sin(vWorld.z * 7.0 + uTime * 0.5) * 0.004 * drop, 0.0);
+      col = mix(col, texture2D(uTexture, smeared).rgb * 0.5, 0.45);
+    } else {
+      // a thin warm edge so each sheet separates from the dark
+      vec2 q = abs(vUv - 0.5) * 2.0;
+      float frame = smoothstep(0.985, 1.0, max(q.x, q.y));
+      col = mix(col, uAccent, frame * 0.55);
+    }
 
-    // reveal wipe, bottom → top (uReveal: 0 = hidden, 1 = fully shown)
-    float mask = smoothstep(0.0, 0.35, uReveal * 1.35 - (1.0 - vUv.y));
-    float a = uOpacity * (1.0 - haze * 0.5) * mask * alpha;
+    // distance fog — the hall recedes into warm dark
+    float fog = smoothstep(9.0, 46.0, vDepth);
+    col = mix(col, uFog, fog);
+    alpha *= (1.0 - fog * 0.92);
 
-    if (a < 0.002) discard;
-    gl_FragColor = vec4(col, a);
+    // reveal wipe, bottom → top
+    float mask = smoothstep(0.0, 0.32, uReveal * 1.32 - (1.0 - vUv.y));
+    alpha *= mask;
+
+    if (alpha < 0.002) discard;
+    gl_FragColor = vec4(col, alpha);
   }
 `;
 
-/** Full-screen gradient backdrop with slow drifting noise. */
+/* ── Ground plane ────────────────────────────────────────────── */
+
+export const floorVertex = /* glsl */ `
+  varying vec3 vWorld;
+  varying float vDepth;
+
+  void main() {
+    vec4 world = modelMatrix * vec4(position, 1.0);
+    vWorld = world.xyz;
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vDepth = -mv.z;
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+export const floorFragment = /* glsl */ `
+  precision highp float;
+
+  uniform vec3 uFog;
+  uniform vec3 uGrid;
+  uniform vec3 uAccent;
+  uniform float uTime;
+  uniform float uCamZ;
+
+  varying vec3 vWorld;
+  varying float vDepth;
+
+  void main() {
+    // anti-aliased grid using screen-space derivatives
+    vec2 cell = vWorld.xz * 0.22;
+    vec2 g = abs(fract(cell - 0.5) - 0.5) / fwidth(cell);
+    float line = 1.0 - min(min(g.x, g.y), 1.0);
+
+    // the hall floor is darkest at the walls, warmest down the centre
+    float centre = 1.0 - clamp(abs(vWorld.x) / 7.0, 0.0, 1.0);
+    vec3 col = mix(vec3(0.016, 0.012, 0.010), uGrid * 0.5, line * 0.55);
+    col += uAccent * centre * 0.035;
+
+    // a travelling warm sweep, as if light moves with you
+    float sweep = exp(-abs(vWorld.z - uCamZ + 7.0) * 0.06);
+    col += uAccent * sweep * 0.05 * centre;
+
+    float fog = smoothstep(10.0, 52.0, vDepth);
+    col = mix(col, uFog, fog);
+
+    float alpha = 1.0 - fog * 0.7;
+    gl_FragColor = vec4(col, alpha);
+  }
+`;
+
+/* ── Backdrop ────────────────────────────────────────────────── */
+
 export const backdropVertex = /* glsl */ `
   varying vec2 vUv;
   void main() {
@@ -117,7 +181,6 @@ export const backdropFragment = /* glsl */ `
   uniform vec2 uResolution;
   uniform vec3 uColorA;
   uniform vec3 uColorB;
-  uniform vec3 uColorC;
   uniform float uIntensity;
   varying vec2 vUv;
 
@@ -125,33 +188,20 @@ export const backdropFragment = /* glsl */ `
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
   }
 
-  float noise(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
-    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
-               mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
-  }
-
   void main() {
-    vec2 uv = vUv;
-    vec2 p = uv * 2.0 - 1.0;
+    vec2 p = vUv * 2.0 - 1.0;
     p.x *= uResolution.x / max(uResolution.y, 1.0);
 
-    float t = uTime * 0.045;
-    float n = noise(p * 1.4 + vec2(t, -t * 0.7));
-    float n2 = noise(p * 2.6 - vec2(t * 1.3, t));
+    // a warm horizon glow sitting behind the hall
+    float horizon = exp(-abs(p.y + 0.12) * 2.6);
+    float t = uTime * 0.04;
+    float drift = 0.5 + 0.5 * sin(p.x * 0.7 + t);
 
-    float d1 = smoothstep(1.25, 0.0, length(p - vec2(-0.75 + n * 0.3, 0.55)));
-    float d2 = smoothstep(1.5, 0.0, length(p - vec2(0.9, -0.35 - n2 * 0.25)));
-    float d3 = smoothstep(1.7, 0.0, length(p - vec2(0.05, -1.05 + n * 0.2)));
+    vec3 col = vec3(0.030, 0.021, 0.016);
+    col += uColorA * horizon * uIntensity * (0.55 + drift * 0.45);
+    col += uColorB * exp(-length(p - vec2(0.0, -0.35)) * 1.5) * uIntensity * 0.5;
 
-    vec3 col = vec3(0.012, 0.018, 0.035);
-    col += uColorA * d1 * uIntensity;
-    col += uColorB * d2 * uIntensity;
-    col += uColorC * d3 * uIntensity * 0.75;
-
-    // film grain
-    col += (hash(uv * uResolution + fract(uTime)) - 0.5) * 0.022;
+    col += (hash(vUv * uResolution + fract(uTime)) - 0.5) * 0.018;
 
     gl_FragColor = vec4(col, 1.0);
   }

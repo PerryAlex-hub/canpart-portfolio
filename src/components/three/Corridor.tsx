@@ -3,7 +3,14 @@
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { backdropFragment, backdropVertex, planeFragment, planeVertex } from "./shaders";
+import {
+  backdropFragment,
+  backdropVertex,
+  floorFragment,
+  floorVertex,
+  panelFragment,
+  panelVertex,
+} from "./shaders";
 import { clamp, lerp } from "@/lib/hooks";
 
 export type CorridorItem = {
@@ -18,34 +25,54 @@ export type CorridorItem = {
 
 type Drive = { p: number; v: number; pointer: { x: number; y: number } };
 
-const SPACING = 5.9;
-const CAM_START = 7.2;
-const PLANE_H = 2.45;
+const FLOOR_Y = -2.5;
+const CAM_Y = -0.55;
+const CAM_START = 8.5;
+const FOG = new THREE.Color("#0a0705");
+
+/**
+ * The hall is laid out from the viewport's aspect ratio.
+ *
+ * On a landscape screen the artwork lines both walls and you walk between
+ * them. On a portrait screen there are no visible walls — side panels fall
+ * straight out of the frustum — so the panels move onto the centre line and
+ * you approach them head on. Same space, two honest readings of it.
+ */
+type Layout = {
+  narrow: boolean;
+  sideX: number;
+  rot: number;
+  panelH: number;
+  maxW: number;
+  spacing: number;
+};
+
+function layoutFor(aspect: number): Layout {
+  const narrow = aspect < 1.12;
+  return narrow
+    ? { narrow, sideX: 1.05, rot: 0.24, panelH: 2.0, maxW: 2.6, spacing: 7.2 }
+    : { narrow, sideX: clamp(1.45 + aspect * 0.95, 2.3, 3.35), rot: 0.34, panelH: 3.1, maxW: 4.8, spacing: 7.0 };
+}
+
+function useLayout(): Layout {
+  const { size } = useThree();
+  return useMemo(() => layoutFor(size.width / Math.max(size.height, 1)), [size.width, size.height]);
+}
 
 /* ── Backdrop ─────────────────────────────────────────────────── */
 
-function Backdrop({ colors }: { colors: [string, string, string] }) {
+function Backdrop() {
   const { size } = useThree();
-  const mat = useRef<THREE.ShaderMaterial>(null);
-
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
       uResolution: { value: new THREE.Vector2(1, 1) },
-      uColorA: { value: new THREE.Color(colors[0]) },
-      uColorB: { value: new THREE.Color(colors[1]) },
-      uColorC: { value: new THREE.Color(colors[2]) },
-      uIntensity: { value: 0.22 },
+      uColorA: { value: new THREE.Color("#6e1508") },
+      uColorB: { value: new THREE.Color("#f0b429") },
+      uIntensity: { value: 0.5 },
     }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
-
-  useEffect(() => {
-    uniforms.uColorA.value.set(colors[0]);
-    uniforms.uColorB.value.set(colors[1]);
-    uniforms.uColorC.value.set(colors[2]);
-  }, [colors, uniforms]);
 
   useEffect(() => {
     uniforms.uResolution.value.set(size.width, size.height);
@@ -56,10 +83,9 @@ function Backdrop({ colors }: { colors: [string, string, string] }) {
   });
 
   return (
-    <mesh frustumCulled={false} renderOrder={-1}>
+    <mesh frustumCulled={false} renderOrder={-2}>
       <planeGeometry args={[2, 2]} />
       <shaderMaterial
-        ref={mat}
         uniforms={uniforms}
         vertexShader={backdropVertex}
         fragmentShader={backdropFragment}
@@ -71,7 +97,45 @@ function Backdrop({ colors }: { colors: [string, string, string] }) {
   );
 }
 
-/* ── One artwork plane ────────────────────────────────────────── */
+/* ── Ground ───────────────────────────────────────────────────── */
+
+function Floor({ drive, total }: { drive: React.RefObject<Drive>; total: number }) {
+  const { spacing } = useLayout();
+  const uniforms = useMemo(
+    () => ({
+      uTime: { value: 0 },
+      uCamZ: { value: 0 },
+      uFog: { value: FOG.clone() },
+      uGrid: { value: new THREE.Color("#6b4426") },
+      uAccent: { value: new THREE.Color("#f0b429") },
+    }),
+    [],
+  );
+
+  useFrame((_, dt) => {
+    uniforms.uTime.value += dt;
+    const d = drive.current;
+    if (d) uniforms.uCamZ.value = CAM_START - d.p * (total - 1) * spacing;
+  });
+
+  const length = total * spacing + 90;
+
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, FLOOR_Y, -length / 2 + CAM_START]}>
+      <planeGeometry args={[52, length]} />
+      <shaderMaterial
+        uniforms={uniforms}
+        vertexShader={floorVertex}
+        fragmentShader={floorFragment}
+        transparent
+        depthWrite={false}
+        toneMapped={false}
+      />
+    </mesh>
+  );
+}
+
+/* ── One artwork panel, plus its reflection in the floor ──────── */
 
 function Panel({
   item,
@@ -89,8 +153,8 @@ function Panel({
   onHover: (i: number | null) => void;
 }) {
   const texture = useLoader(THREE.TextureLoader, item.url);
+  const L = useLayout();
   const group = useRef<THREE.Group>(null);
-  const mat = useRef<THREE.ShaderMaterial>(null);
   const hoverRef = useRef(0);
   const [hovered, setHovered] = useState(false);
 
@@ -98,85 +162,73 @@ function Panel({
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.generateMipmaps = true;
     texture.minFilter = THREE.LinearMipmapLinearFilter;
-    texture.anisotropy = 4;
+    texture.anisotropy = 8;
     texture.needsUpdate = true;
   }, [texture]);
 
-  const w = Math.min(PLANE_H * item.ratio, 4.1);
-  const h = w / item.ratio;
+  const side = i % 2 === 0 ? 1 : -1;
+  const h = L.panelH;
+  const w = Math.min(h * item.ratio, L.maxW);
+  const x = side * L.sideX;
+  const y = FLOOR_Y + h / 2 + 0.12;
+  const z = -i * L.spacing;
+  const rotY = -side * L.rot;
 
-  // Deterministic, musical placement: a slow double-helix down the corridor.
-  const { x, y, rz, ry } = useMemo(() => {
-    const a = i * 0.86;
-    // keep a clear tunnel down the middle: push each plane off-axis
-    const side = i % 2 === 0 ? 1 : -1;
-    const swing = 0.62 + Math.abs(Math.sin(a * 1.4)) * 0.38;
-    return {
-      x: side * (1.9 + swing * 1.05),
-      y: Math.cos(a * 0.92) * 1.15 + Math.sin(a * 1.7) * 0.2,
-      rz: Math.sin(a * 1.3) * 0.035,
-      ry: -side * 0.26,
-    };
-  }, [i]);
+  const makeUniforms = (reflection: number) => ({
+    uTexture: { value: texture },
+    uPlaneSize: { value: new THREE.Vector2(w, h) },
+    uImageSize: { value: new THREE.Vector2(texture.image?.width ?? 1, texture.image?.height ?? 1) },
+    uTime: { value: i * 1.37 },
+    uVelocity: { value: 0 },
+    uOpacity: { value: 1 },
+    uHover: { value: 0 },
+    uReveal: { value: 1 },
+    uReflection: { value: reflection },
+    uFloorY: { value: FLOOR_Y },
+    uFog: { value: FOG.clone() },
+    uAccent: { value: new THREE.Color(item.accent) },
+  });
 
-  const z = -i * SPACING;
+  const uMain = useMemo(() => makeUniforms(0), [texture]); // eslint-disable-line react-hooks/exhaustive-deps
+  const uRefl = useMemo(() => makeUniforms(1), [texture]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const uniforms = useMemo(
-    () => ({
-      uTexture: { value: texture },
-      uPlaneSize: { value: new THREE.Vector2(w, h) },
-      uImageSize: { value: new THREE.Vector2(texture.image?.width ?? 1, texture.image?.height ?? 1) },
-      uTime: { value: i * 1.37 },
-      uVelocity: { value: 0 },
-      uBend: { value: 9.5 },
-      uFocus: { value: 0 },
-      uHover: { value: 0 },
-      uOpacity: { value: 0 },
-      uReveal: { value: 0 },
-      uTint: { value: new THREE.Color("#8fa8c4") },
-      uGrayscale: { value: 0 },
-    }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [texture],
-  );
+  useEffect(() => {
+    uMain.uPlaneSize.value.set(w, h);
+    uRefl.uPlaneSize.value.set(w, h);
+  }, [w, h, uMain, uRefl]);
 
   useFrame((_, dt) => {
     const d = drive.current;
-    if (!d || !group.current || !mat.current) return;
+    if (!d || !group.current) return;
 
-    const camZ = CAM_START - d.p * (total - 1) * SPACING;
-    const sd = z - camZ; // negative = ahead of the camera
-    const dist = Math.abs(sd);
-    const focus = clamp(1 - dist / (SPACING * 1.15));
-    // fade out as a plane sweeps past, so nothing ever walls off the lens
-    const passing = clamp((-sd - 0.4) / 2.6);
+    const camZ = CAM_START - d.p * (total - 1) * L.spacing;
+    const sd = z - camZ;
+    const focus = clamp(1 - Math.abs(sd) / (L.spacing * 1.3));
+    // fade out as a sheet sweeps past the lens so nothing ever walls it off
+    const passing = clamp((-sd - 2.4) / 4.6);
 
-    const u = uniforms;
-    u.uTime.value += dt;
-    u.uVelocity.value = lerp(u.uVelocity.value, clamp(d.v * 0.11, -1.4, 1.4), 0.12);
     hoverRef.current = lerp(hoverRef.current, hovered ? 1 : 0, 0.12);
-    u.uHover.value = hoverRef.current;
-    u.uFocus.value = focus;
-    u.uGrayscale.value = lerp(u.uGrayscale.value, 0.82 - focus * 0.8, 0.1);
-    u.uReveal.value = lerp(u.uReveal.value, 1, 0.055);
-    u.uOpacity.value = lerp(u.uOpacity.value, passing, 0.18);
+    const vel = clamp(d.v * 0.1, -1.3, 1.3);
 
-    // parallax sway driven by the pointer, stronger when near the camera
+    for (const u of [uMain, uRefl]) {
+      u.uTime.value += dt;
+      u.uVelocity.value = lerp(u.uVelocity.value, vel, 0.12);
+      u.uHover.value = hoverRef.current;
+      u.uOpacity.value = lerp(u.uOpacity.value, passing, 0.16);
+    }
+
     const px = d.pointer.x;
-    const py = d.pointer.y;
-    group.current.position.x = lerp(group.current.position.x, x + px * 0.42 * (0.35 + focus), 0.06);
-    group.current.position.y = lerp(group.current.position.y, y - py * 0.3 * (0.35 + focus), 0.06);
-    group.current.rotation.y = lerp(group.current.rotation.y, ry - px * 0.08, 0.06);
-    group.current.rotation.x = lerp(group.current.rotation.x, py * 0.05, 0.06);
-    group.current.rotation.z = lerp(group.current.rotation.z, rz + d.v * 0.0022, 0.08);
+    group.current.position.x = lerp(group.current.position.x, x + px * 0.18, 0.05);
+    group.current.rotation.y = lerp(group.current.rotation.y, rotY - px * 0.05, 0.05);
 
-    const s = 1 + focus * 0.085 + hoverRef.current * 0.05;
+    const s = 1 + focus * 0.04 + hoverRef.current * 0.03;
     group.current.scale.setScalar(lerp(group.current.scale.x, s, 0.08));
   });
 
   return (
-    <group ref={group} position={[x, y, z]}>
+    <group ref={group} position={[x, 0, z]} rotation={[0, rotY, 0]}>
       <mesh
+        position={[0, y, 0]}
         onPointerOver={(e) => {
           e.stopPropagation();
           setHovered(true);
@@ -193,12 +245,24 @@ function Panel({
           onActivate(i);
         }}
       >
-        <planeGeometry args={[w, h, 40, 28]} />
+        <planeGeometry args={[w, h, 32, 24]} />
         <shaderMaterial
-          ref={mat}
-          uniforms={uniforms}
-          vertexShader={planeVertex}
-          fragmentShader={planeFragment}
+          uniforms={uMain}
+          vertexShader={panelVertex}
+          fragmentShader={panelFragment}
+          transparent
+          depthWrite={false}
+          side={THREE.DoubleSide}
+          toneMapped={false}
+        />
+      </mesh>
+
+      <mesh position={[0, 2 * FLOOR_Y - y, 0]} scale={[1, -1, 1]} raycast={() => null}>
+        <planeGeometry args={[w, h, 16, 12]} />
+        <shaderMaterial
+          uniforms={uRefl}
+          vertexShader={panelVertex}
+          fragmentShader={panelFragment}
           transparent
           depthWrite={false}
           side={THREE.DoubleSide}
@@ -209,61 +273,29 @@ function Panel({
   );
 }
 
-/* ── Rig ──────────────────────────────────────────────────────── */
+/* ── Camera rig ───────────────────────────────────────────────── */
 
 function Rig({ drive, total }: { drive: React.RefObject<Drive>; total: number }) {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
+  const L = useLayout();
+
+  useEffect(() => {
+    const cam = camera as THREE.PerspectiveCamera;
+    cam.fov = L.narrow ? 62 : 50;
+    cam.updateProjectionMatrix();
+  }, [camera, L.narrow, size]);
 
   useFrame(() => {
     const d = drive.current;
     if (!d) return;
-    const targetZ = CAM_START - d.p * (total - 1) * SPACING;
-    camera.position.z = lerp(camera.position.z, targetZ, 0.14);
-    camera.position.x = lerp(camera.position.x, -d.pointer.x * 0.5, 0.05);
-    camera.position.y = lerp(camera.position.y, d.pointer.y * 0.38, 0.05);
-    camera.rotation.z = lerp(camera.rotation.z, d.v * 0.0015, 0.06);
-    camera.lookAt(camera.position.x * 0.35, camera.position.y * 0.35, targetZ - 6);
+    const targetZ = CAM_START - d.p * (total - 1) * L.spacing;
+    camera.position.z = lerp(camera.position.z, targetZ, 0.13);
+    camera.position.x = lerp(camera.position.x, -d.pointer.x * 0.38, 0.05);
+    camera.position.y = lerp(camera.position.y, CAM_Y + d.pointer.y * 0.18, 0.05);
+    camera.lookAt(camera.position.x * 0.3, CAM_Y + 0.3, targetZ - 10);
   });
 
   return null;
-}
-
-function Dust({ drive }: { drive: React.RefObject<Drive> }) {
-  const ref = useRef<THREE.Points>(null);
-  const count = 420;
-
-  const geo = useMemo(() => {
-    const g = new THREE.BufferGeometry();
-    const pos = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      pos[i * 3] = (Math.random() - 0.5) * 22;
-      pos[i * 3 + 1] = (Math.random() - 0.5) * 14;
-      pos[i * 3 + 2] = -Math.random() * 160 + 6;
-    }
-    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    return g;
-  }, []);
-
-  useFrame((_, dt) => {
-    if (!ref.current) return;
-    ref.current.rotation.z += dt * 0.012;
-    const d = drive.current;
-    if (d) ref.current.position.x = -d.pointer.x * 0.9;
-  });
-
-  return (
-    <points ref={ref} geometry={geo} frustumCulled={false}>
-      <pointsMaterial
-        size={0.028}
-        color="#8fd9f2"
-        transparent
-        opacity={0.5}
-        sizeAttenuation
-        depthWrite={false}
-        blending={THREE.AdditiveBlending}
-      />
-    </points>
-  );
 }
 
 /* ── Public component ─────────────────────────────────────────── */
@@ -271,29 +303,25 @@ function Dust({ drive }: { drive: React.RefObject<Drive> }) {
 export function CorridorCanvas({
   items,
   drive,
-  colors,
   onActivate,
   onHover,
 }: {
   items: CorridorItem[];
   drive: React.RefObject<Drive>;
-  colors: [string, string, string];
   onActivate: (i: number) => void;
   onHover: (i: number | null) => void;
 }) {
   return (
     <Canvas
+      frameloop="always"
       dpr={[1, 1.8]}
       gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
-      camera={{ fov: 46, near: 0.1, far: 220, position: [0, 0, CAM_START] }}
-      onCreated={({ gl }) => {
-        gl.setClearColor("#04060c", 1);
-      }}
+      camera={{ fov: 50, near: 0.1, far: 260, position: [0, CAM_Y, CAM_START] }}
+      onCreated={({ gl }) => gl.setClearColor("#0a0705", 1)}
     >
-      <Backdrop colors={colors} />
+      <Backdrop />
       <Suspense fallback={null}>
-        <fog attach="fog" args={["#04060c", 10, 42]} />
-        <Dust drive={drive} />
+        <Floor drive={drive} total={items.length} />
         {items.map((item, i) => (
           <Panel
             key={item.url + i}

@@ -40,25 +40,14 @@ export function SelectedWork() {
 
   return (
     <section className="relative px-gutter py-24 md:py-32">
-      <div className="mb-12 flex flex-wrap items-end justify-between gap-6 md:mb-16">
-        <div>
-          <SectionLabel index="IV">Selected Work</SectionLabel>
-          <Reveal delay={100}>
-            <h2 className="t-display mt-5 text-[clamp(2.25rem,8vw,6rem)] leading-[0.86]">
-              Eight
-              <br />
-              case studies
-            </h2>
-          </Reveal>
-        </div>
-        <Reveal delay={200}>
-          <Link
-            href="/work/"
-            className="group/al t-label inline-flex items-center gap-2 border-b border-bone/25 pb-1 transition-colors hover:border-cyan hover:text-cyan"
-          >
-            <ArrowLabel>All work</ArrowLabel>
-          </Link>
-        </Reveal>
+      <div className="mb-10 flex flex-wrap items-end justify-between gap-5 md:mb-14">
+        <h2 className="t-display text-[clamp(2rem,8vw,5.5rem)] leading-[0.86]">Selected work</h2>
+        <Link
+          href="/work/"
+          className="group/al t-label inline-flex items-center gap-2 border-b border-bone/25 pb-1 transition-colors hover:border-gold hover:text-gold"
+        >
+          <ArrowLabel>All work</ArrowLabel>
+        </Link>
       </div>
 
       <ul className="border-t border-bone/[.1]">
@@ -66,7 +55,7 @@ export function SelectedWork() {
           <li key={p.slug}>
             <Link
               href={`/work/${p.slug}/`}
-              data-cursor="Open"
+             
               onPointerEnter={() => setActive(i)}
               onPointerLeave={() => setActive((a) => (a === i ? null : a))}
               onFocus={() => setActive(i)}

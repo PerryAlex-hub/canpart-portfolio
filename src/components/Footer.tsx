@@ -20,7 +20,7 @@ export function Footer() {
             <Kinetic
               as="h2"
               text="Start a project"
-              className="t-display block text-[clamp(2.75rem,12vw,10rem)] leading-[0.85] transition-colors duration-500 group-hover:text-cyan"
+              className="t-display block text-[clamp(2.75rem,12vw,10rem)] leading-[0.85] transition-colors duration-500 group-hover:text-gold"
             />
           </Link>
         </Magnetic>

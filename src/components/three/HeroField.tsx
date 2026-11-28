@@ -49,10 +49,10 @@ const frag = /* glsl */ `
     vec4 tex = texture2D(uTexture, uv);
     vec3 col = tex.rgb;
 
-    // push toward the house blue-teal so the hero reads as one field
+    // push toward the warm house palette so the hero reads as one field
     float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
-    vec3 graded = mix(vec3(0.03, 0.09, 0.14), vec3(0.42, 0.78, 0.94), lum);
-    col = mix(col, graded, 0.62);
+    vec3 graded = mix(vec3(0.10, 0.045, 0.025), vec3(0.98, 0.76, 0.34), lum);
+    col = mix(col, graded, 0.66);
 
     vec2 c = vUv - 0.5;
     float vig = smoothstep(0.72, 0.18, length(c));

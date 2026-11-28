@@ -6,9 +6,11 @@ Eight case studies, 66 pieces of real client work, presented as an immersive arc
 ## The experience
 
 - **Hero** — a WebGL field of the designer's own artwork drifting in depth behind kinetic display type.
-- **The Archive** — the centrepiece: a scroll-driven 3D corridor. Artwork planes are laid out along a
-  helical tunnel; scrolling dollies the camera through them, and scroll velocity physically bends and
-  chromatically splits the planes. Click any piece to open its case study.
+- **The Hall** — the centrepiece: a scroll-driven 3D gallery. The artwork stands on a reflective
+  ground plane and recedes into warm fog; scrolling dollies the camera down the hall, and scroll
+  velocity physically bends and chromatically splits each sheet. The layout adapts to the viewport:
+  a two-sided hall in landscape, a head-on approach in portrait, since side walls fall outside a
+  phone's frustum. Click any piece to open its case study.
 - **Selected Work** — an editorial index with a floating cursor preview.
 - **Work** — a draggable 3D ring carousel plus a filterable editorial grid.
 - **Case studies** — each page re-themes the whole site with the palette sampled from that project's
@@ -17,19 +19,20 @@ Eight case studies, 66 pieces of real client work, presented as an immersive arc
 
 ## Design system
 
-Every colour in the site is sampled directly from Chidiebere's work:
+Every colour is sampled from the warm spine of Chidiebere's own work — the Crescendo gold on
+oxblood, the UNIZIK vermillion, the navy-and-gold certificates. Cool tones appear only on the
+projects that actually used them.
 
 | Token | Hex | Source |
 | --- | --- | --- |
-| Deep teal | `#06333D` | UBLC Conference gradients |
-| Lab teal | `#0E6E7F` | UBLC Conference |
-| Chain azure | `#1E73BE` | Unizik Blockchain Lab |
-| Signal cyan | `#3FB8E8` | UBLC speaker cards |
-| Unizik vermillion | `#F26522` | UNIZIK Blockchain Lab logo |
-| Crescendo gold | `#F0B429` | Crescendo 1.0 poster |
-| Eclara green | `#16C473` | Eclara / Abstract Spaces |
-| Anonify acid | `#B8E314` | Anonify thread |
-| Bone | `#F2EFE7` | Paper white across print work |
+| Ink | `#0A0705` | warm near-black, never blue-black |
+| Oxblood | `#2B0A04` | Crescendo 1.0 ground |
+| Ember | `#6E1508` | Crescendo bokeh |
+| Flame | `#D2420E` | Crescendo highlights |
+| Vermillion | `#F26522` | UNIZIK Blockchain Lab mark |
+| Gold | `#F0B429` | Crescendo logotype, certificate borders |
+| Bone | `#F4EFE4` | paper white across the print work |
+| Acid / Emerald | `#B8E314` / `#16C473` | Anonify, Eclara — used sparingly |
 
 **Type**: Archivo (variable width + weight) for display — matching the heavy geometric caps in the
 source posters; Inter for body; Instrument Serif for editorial accents; JetBrains Mono for metadata.

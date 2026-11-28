@@ -14,13 +14,10 @@ export const site = {
   linkedinLabel: "linkedin.com/in/chidiebere-nwokedi",
   url: "https://chidiebere-nwokedi.vercel.app",
   yearsExperience: 6,
-  tagline: "Six years turning ideas into visual systems that move people.",
+  tagline: "Six years building visual systems that hold up everywhere.",
   summary:
-    "Creative and experienced graphic designer with over six years of practical experience developing visually compelling design for digital and print media. Skilled in visual storytelling, brand communication and content design — social media graphics, marketing material, corporate profiles, brand identities and publication design.",
-  manifesto: [
-    "Design is not decoration. It is the shortest distance between an idea and the person who needs to feel it.",
-    "I build visual systems — colour, type, rhythm and hierarchy working as one — so a brand still sounds like itself on a 1080px square, a conference backdrop or a printed jotter cover.",
-  ],
+    "Graphic designer, six years in. Brand communication, event identity and publication design for digital and print — built as systems, not one-offs.",
+  manifesto: ["Design is the shortest distance between an idea and the person who has to feel it."],
   availability: "Open to freelance and full-time roles",
 } as const;
 

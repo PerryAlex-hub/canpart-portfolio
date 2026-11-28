@@ -48,7 +48,7 @@ const frag = /* glsl */ `
     col.b = texture2D(uTexture, uv - vec2(split, 0.0)).b;
 
     float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
-    col = mix(mix(vec3(0.02, 0.03, 0.06), uAccent * 0.9, lum), col, uFocus);
+    col = mix(mix(vec3(0.05, 0.03, 0.02), uAccent * 0.9, lum), col, uFocus);
 
     // rounded corner mask
     vec2 q = abs(vUv - 0.5) * 2.0;

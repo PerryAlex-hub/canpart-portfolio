@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { disciplines, site, socials } from "@/data/site";
-import { ArrowLabel, Kinetic, Magnetic, Reveal, SectionLabel } from "./primitives";
+import { site, socials } from "@/data/site";
+import { ArrowLabel, Kinetic, Magnetic, Reveal } from "./primitives";
 import { lerp } from "@/lib/hooks";
 
 export function Contact() {
@@ -43,7 +43,6 @@ export function Contact() {
         <Orbit />
 
         <div>
-          <SectionLabel index="Contact">Say hello</SectionLabel>
           <Kinetic
             as="h1"
             text="Tell me what"
@@ -54,15 +53,14 @@ export function Contact() {
             text="you're building."
             delay={200}
             className="t-display block text-[clamp(2.5rem,11vw,8.5rem)] leading-[0.84]"
-            style={{ color: "var(--color-cyan)" }}
+            style={{ color: "var(--color-gold)" }}
           />
         </div>
 
         <div className="mt-14 grid gap-10 border-t border-bone/[.1] pt-10 md:grid-cols-12">
           <Reveal className="md:col-span-5">
-            <p className="max-w-[42ch] text-[1.05rem] leading-relaxed text-bone/70">
-              Brand identity, event campaigns, social systems, publication and print. Send a brief, a half-formed
-              idea or a deadline — whichever you have.
+            <p className="max-w-[36ch] text-[1.05rem] leading-relaxed text-bone/70">
+              Send a brief, a half-formed idea or a deadline — whichever you have.
             </p>
             <p className="t-meta mt-6 inline-flex items-center gap-2 text-emerald">
               <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald" />
@@ -78,11 +76,11 @@ export function Contact() {
                     href={s.href}
                     target={s.href.startsWith("http") ? "_blank" : undefined}
                     rel="noreferrer"
-                    data-cursor="Open"
+                   
                     className="group min-w-0 flex-1"
                   >
                     <span className="t-label block text-bone/30">{s.label}</span>
-                    <span className="t-display-tight mt-2 block break-all text-[clamp(1.05rem,2.8vw,1.85rem)] leading-tight transition-colors duration-400 group-hover:text-cyan">
+                    <span className="t-display-tight mt-2 block break-all text-[clamp(1.05rem,2.8vw,1.85rem)] leading-tight transition-colors duration-400 group-hover:text-gold">
                       {s.handle}
                     </span>
                   </a>
@@ -94,23 +92,6 @@ export function Contact() {
                     {copied === s.label ? "Copied ✓" : "Copy"}
                   </button>
                 </div>
-              </Reveal>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* ── Service strip ──────────────────────────────────────── */}
-      <section className="border-t border-bone/[.08] px-gutter py-16 md:py-20">
-        <div className="grid gap-10 md:grid-cols-12">
-          <div className="md:col-span-4">
-            <SectionLabel index="I">What to brief me on</SectionLabel>
-          </div>
-          <ul className="grid gap-px bg-bone/[.08] md:col-span-8 md:grid-cols-2">
-            {disciplines.map((d, i) => (
-              <Reveal key={d} as="li" delay={i * 50} className="bg-ink px-5 py-5">
-                <span className="t-label mr-3 text-bone/25">{String(i + 1).padStart(2, "0")}</span>
-                <span className="text-bone/75">{d}</span>
               </Reveal>
             ))}
           </ul>
@@ -129,8 +110,8 @@ export function Contact() {
           <Magnetic strength={0.28}>
             <a
               href={`mailto:${site.email}?subject=Project%20enquiry`}
-              data-cursor="Email"
-              className="inline-flex items-center gap-3 rounded-full bg-bone px-8 py-5 text-ink transition-colors duration-500 hover:bg-cyan"
+             
+              className="inline-flex items-center gap-3 rounded-full bg-bone px-8 py-5 text-ink transition-colors duration-500 hover:bg-gold"
             >
               <span className="t-label">Start the conversation</span>
               <ArrowLabel>

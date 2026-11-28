@@ -126,7 +126,7 @@ export function Header() {
                 opacity: open ? 1 : 0,
                 transform: open ? "none" : "translateY(1rem)",
                 transition: `opacity .6s ${80 + i * 70}ms, transform .7s cubic-bezier(.16,1,.3,1) ${80 + i * 70}ms`,
-                color: isActive(l.href) ? "var(--color-cyan)" : undefined,
+                color: isActive(l.href) ? "var(--color-gold)" : undefined,
               }}
             >
               {l.label}
