@@ -116,19 +116,6 @@ export const experience = [
   },
 ] as const;
 
-export const education = [
-  {
-    school: "Nnamdi Azikiwe University, Awka",
-    detail: "Bachelor of Pharmacy (B.Pharm.)",
-    period: "Nov 2019 to Mar 2025",
-  },
-  {
-    school: "Akod College",
-    detail: "West African Senior School Certificate",
-    period: "Jul 2016",
-  },
-] as const;
-
 export const softSkills = [
   "Communication",
   "Creativity",

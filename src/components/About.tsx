@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { education, experience, languages, site, softSkills, tools } from "@/data/site";
+import { experience, languages, site, softSkills, tools } from "@/data/site";
 import { allShots } from "@/data/projects";
 import { Kinetic, Magnetic, Reveal, Shot } from "./primitives";
 
@@ -16,12 +16,12 @@ export function About() {
 
         <Kinetic
           as="h1"
-          text="Pharmacist by degree."
+          text="Independent practice."
           className="t-display block text-[clamp(2rem,8.6vw,6.5rem)] leading-[0.86]"
         />
         <Kinetic
           as="p"
-          text="Designer by practice."
+          text="Six years of it."
           delay={200}
           className="t-display block text-[clamp(2rem,8.6vw,6.5rem)] leading-[0.86] text-gold"
         />
@@ -95,9 +95,9 @@ export function About() {
         </ul>
       </section>
 
-      {/* Toolkit / strengths / education */}
+      {/* Toolkit / strengths */}
       <section className="border-t border-bone/10 px-gutter py-16 md:py-24">
-        <div className="grid gap-12 md:grid-cols-3">
+        <div className="grid gap-12 md:grid-cols-2">
           <div>
             <p className="t-label mb-5 text-bone/35">Toolkit</p>
             <ul className="flex flex-wrap gap-2">
@@ -120,18 +120,6 @@ export function About() {
             </ul>
           </div>
 
-          <div>
-            <p className="t-label mb-5 text-bone/35">Education</p>
-            <ul className="space-y-5">
-              {education.map((ed) => (
-                <li key={ed.school} className="border-l border-gold pl-4">
-                  <p className="t-meta text-bone/35">{ed.period}</p>
-                  <p className="mt-1 text-sm font-medium text-bone">{ed.school}</p>
-                  <p className="text-sm text-bone/55">{ed.detail}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
       </section>
 
